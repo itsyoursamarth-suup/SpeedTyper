@@ -3,28 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpeedTyper - Minimal Dark Mode Typing Test</title>
+  <title>SpeedTyper — Pro Minimal Typing Suite</title>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js for Result Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
     :root {
-      --bg-color: #0f172a;
-      --card-bg: #1e293b;
-      --card-border: #334155;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+      --card-bg: rgba(15, 23, 42, 0.65);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-border-glow: rgba(56, 189, 248, 0.35);
       --text-main: #f8fafc;
-      --text-muted: #64748b;
+      --text-muted: #94a3b8;
       --text-dim: #475569;
       --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --correct: #22c55e;
-      --correct-bg: rgba(34, 197, 94, 0.15);
-      --wrong: #ef4444;
-      --wrong-bg: rgba(239, 68, 68, 0.2);
-      --caret-color: #38bdf8;
-      --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --accent-secondary: #818cf8;
+      --correct: #10b981;
+      --wrong: #f43f5e;
+      --wrong-bg: rgba(244, 63, 94, 0.15);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
     }
 
     * {
@@ -35,24 +38,288 @@
     }
 
     body {
-      background-color: var(--bg-color);
+      background: var(--bg-gradient);
       color: var(--text-main);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: var(--font-sans);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
+      padding: 2rem 1.5rem;
       overflow-x: hidden;
+      position: relative;
     }
 
-    .app-container {
+    /* Ambient Background Glow Spheres */
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+    .orb-1 {
+      top: -10%;
+      left: 20%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      bottom: -10%;
+      right: 20%;
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, rgba(129, 140, 248, 0.12) 0%, transparent 70%);
+      animation: floatOrb 15s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 40px) scale(1.1); }
+    }
+
+    /* Main Layout - 3 Column Grid */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr 280px;
       width: 100%;
-      max-width: 900px;
+      max-width: 1440px;
+      gap: 2rem;
+      align-items: start;
+      z-index: 1;
+    }
+
+    .center-column {
       display: flex;
       flex-direction: column;
       gap: 1.75rem;
+      animation: appEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes appEntrance {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Side Panels */
+    .side-panel {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      height: fit-content;
+      position: sticky;
+      top: 2rem;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+      opacity: 0.8;
+    }
+
+    .side-panel:hover {
+      opacity: 1;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .panel-header svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+    }
+
+    .panel-header h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* Left Panel - Shortcuts & Tips */
+    .shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .shortcut-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0.75rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .shortcut-item:hover {
+      background: rgba(56, 189, 248, 0.05);
+      border-color: rgba(56, 189, 248, 0.15);
+    }
+
+    .shortcut-item .keys {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .shortcut-item kbd {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.15rem 0.4rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .shortcut-item .desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tip-box {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(129, 140, 248, 0.05));
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 12px;
+    }
+
+    .tip-box .tip-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .tip-box .tip-text {
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    /* Right Panel - Session History & Stats */
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .stat-row:last-child {
+      border-bottom: none;
+    }
+
+    .stat-row .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .stat-row .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .stat-row .stat-value.neutral {
+      color: var(--text-main);
+    }
+
+    .history-list {
+      margin-top: 1.5rem;
+    }
+
+    .history-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .history-item:hover {
+      background: rgba(56, 189, 248, 0.05);
+      border-color: rgba(56, 189, 248, 0.15);
+    }
+
+    .history-item .hist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-item .hist-mode {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+    }
+
+    .history-item .hist-time {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+
+    .history-item .hist-stats {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .history-item .hist-stats span {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .history-item .hist-stats strong {
+      color: var(--text-main);
+      font-family: var(--font-mono);
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .empty-history svg {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 0.75rem;
+      opacity: 0.3;
     }
 
     /* Header */
@@ -60,147 +327,202 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--card-border);
+      padding: 0.25rem 0.5rem;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      color: var(--text-main);
+      gap: 0.75rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 40%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .brand svg {
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .brand-icon svg {
       color: var(--accent);
-      width: 28px;
-      height: 28px;
+      width: 20px;
+      height: 20px;
     }
 
-    .best-score-badge {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .icon-badge-btn {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 0.4rem 0.85rem;
-      border-radius: 9999px;
-      font-size: 0.875rem;
-      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .icon-badge-btn:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .icon-badge-btn svg {
+      width: 16px;
+      height: 16px;
       color: var(--accent);
     }
 
-    .best-score-badge svg {
-      width: 16px;
-      height: 16px;
-      fill: var(--accent);
+    .icon-badge-btn strong {
+      color: var(--accent);
+      font-family: var(--font-mono);
     }
 
-    /* Config / Mode Selectors */
-    .controls-bar {
+    /* Minimal Floating Config Bar */
+    .controls-wrapper {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      justify-content: center;
+    }
+
+    .controls-bar {
+      display: inline-flex;
       align-items: center;
-      gap: 1rem;
-      background-color: var(--card-bg);
-      padding: 0.75rem 1.25rem;
-      border-radius: 12px;
+      gap: 1.5rem;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--card-border);
+      padding: 0.45rem 1.5rem;
+      border-radius: 9999px;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
     }
 
     .control-group {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.25rem;
     }
 
-    .control-label {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-right: 0.25rem;
+    .control-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--card-border);
     }
 
     .pill-btn {
       background: transparent;
       border: none;
       color: var(--text-muted);
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.875rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .pill-btn:hover {
       color: var(--text-main);
-      background-color: rgba(255, 255, 255, 0.05);
     }
 
     .pill-btn.active {
       color: var(--accent);
-      background-color: rgba(56, 189, 248, 0.12);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.15);
     }
 
-    /* Stats Dashboard */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
+    /* Modern Live Progress / Stats Header */
+    .hud-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 0.75rem;
     }
 
-    .stat-card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 1rem;
-      text-align: center;
+    .live-stat-box {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.2rem;
     }
 
-    .stat-card .label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .stat-card .value {
-      font-size: 2rem;
+    .live-stat-box .lbl {
+      font-size: 0.7rem;
       font-weight: 700;
-      color: var(--text-main);
-      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
     }
 
-    .stat-card.timer-card .value {
+    .live-stat-box .val {
+      font-family: var(--font-mono);
+      font-size: 2.75rem;
+      font-weight: 600;
+      line-height: 1;
       color: var(--accent);
+      text-shadow: 0 0 20px var(--accent-glow);
     }
 
-    /* Typing Box Area */
+    .live-stat-box.timer-box .val {
+      color: var(--text-main);
+      text-shadow: none;
+    }
+
+    /* Live Progress Bar */
+    .progress-bar-container {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: -0.5rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+      transition: width 0.2s linear;
+      border-radius: 9999px;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Typing Arena Card */
     .typing-wrapper {
       position: relative;
-      background-color: var(--card-bg);
-      border: 1.5px solid var(--card-border);
-      border-radius: 16px;
-      padding: 2rem;
-      min-height: 180px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 2.75rem 3rem;
+      min-height: 220px;
+      box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
       cursor: text;
-      box-shadow: var(--shadow);
-      transition: border-color 0.2s ease;
     }
 
     .typing-wrapper.focused {
-      border-color: rgba(56, 189, 248, 0.5);
+      border-color: var(--card-border-glow);
+      box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6), 0 0 30px rgba(56, 189, 248, 0.1);
     }
 
     .hidden-input {
@@ -211,70 +533,67 @@
     }
 
     .text-display {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.35rem;
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
       line-height: 1.8;
-      word-break: break-word;
       color: var(--text-dim);
       position: relative;
+      z-index: 1;
       letter-spacing: 0.02em;
+      word-break: break-word;
     }
 
-    /* Letter States */
     .char {
       position: relative;
-      transition: color 0.1s ease, background-color 0.1s ease;
+      transition: color 0.1s ease;
       border-radius: 2px;
     }
 
-    .char.pending {
-      color: var(--text-dim);
-    }
-
     .char.correct {
-      color: var(--correct);
+      color: var(--text-main);
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
     }
 
     .char.wrong {
       color: var(--wrong);
-      background-color: var(--wrong-bg);
-      text-decoration: underline;
+      background: var(--wrong-bg);
     }
 
-    /* Caret */
-    .char.caret::before {
-      content: '';
+    /* Ultra Smooth Animated Caret */
+    #custom-caret {
       position: absolute;
-      left: 0;
-      bottom: 12%;
-      top: 12%;
       width: 2.5px;
-      background-color: var(--caret-color);
-      border-radius: 2px;
-      animation: blink 1s infinite;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent), 0 0 4px var(--accent);
+      border-radius: 4px;
+      transition: left 0.09s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.09s ease;
+      z-index: 2;
+      animation: caretBlink 1.2s ease-in-out infinite;
+      pointer-events: none;
     }
 
-    @keyframes blink {
+    @keyframes caretBlink {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
+      50% { opacity: 0.25; }
     }
 
     .focus-notice {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 14px;
-      color: var(--text-main);
-      font-size: 1rem;
+      border-radius: 24px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
       font-weight: 500;
-      gap: 0.5rem;
+      gap: 0.75rem;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.3s ease;
+      z-index: 10;
     }
 
     .typing-wrapper:not(.focused) .focus-notice {
@@ -282,76 +601,125 @@
       pointer-events: auto;
     }
 
-    /* Action buttons & Footer */
-    .actions-bar {
+    /* PRO VIRTUAL KEYBOARD VISUALIZER — PROPORTIONAL & BALANCED */
+    .keyboard-container {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 1.5rem 1.75rem;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      gap: 0.6rem;
       align-items: center;
-      gap: 1rem;
+      margin-top: 0.5rem;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
     }
 
-    .btn-restart {
+    .kb-row {
+      display: flex;
+      gap: 0.55rem;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .key {
+      flex: 1;
+      max-width: 54px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      background-color: var(--card-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text-main);
-      padding: 0.75rem 1.5rem;
-      border-radius: 10px;
+      justify-content: center;
+      font-family: var(--font-mono);
       font-size: 0.95rem;
       font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Special Key Widths for Realistic Keyboard Feel */
+    .key.key-backspace { max-width: 86px; font-size: 0.75rem; }
+    .key.key-tab { max-width: 76px; font-size: 0.75rem; }
+    .key.key-caps { max-width: 82px; font-size: 0.75rem; }
+    .key.key-enter { max-width: 96px; font-size: 0.75rem; }
+    .key.key-shift { max-width: 110px; font-size: 0.75rem; }
+    .key.key-space { max-width: 340px; }
+
+    .key.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(129, 140, 248, 0.3));
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 20px var(--accent-glow), inset 0 0 10px rgba(56, 189, 248, 0.4);
+      transform: translateY(2px) scale(0.96);
+    }
+
+    /* Actions & Hints */
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 0.5rem;
+    }
+
+    .btn-restart-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
     }
 
-    .btn-restart:hover {
-      background-color: var(--card-border);
+    .btn-restart-circle:hover {
+      border-color: rgba(255, 255, 255, 0.25);
       color: var(--accent);
-      transform: translateY(-1px);
+      transform: rotate(180deg) scale(1.05);
     }
 
-    .btn-restart svg {
-      width: 18px;
-      height: 18px;
-      transition: transform 0.3s ease;
-    }
-
-    .btn-restart:hover svg {
-      transform: rotate(180deg);
+    .btn-restart-circle svg {
+      width: 20px;
+      height: 20px;
     }
 
     .shortcut-hint {
-      text-align: center;
+      color: var(--text-dim);
       font-size: 0.8rem;
+    }
+
+    kbd {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
       color: var(--text-muted);
     }
 
-    .shortcut-hint kbd {
-      background-color: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 4px;
-      padding: 0.15rem 0.4rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--text-main);
-    }
-
-    /* End Result Modal / Overlay */
+    /* Analytics Dashboard Modal */
     .result-modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(8px);
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(16px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 100;
       opacity: 0;
       visibility: hidden;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      padding: 1rem;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 1.5rem;
     }
 
     .result-modal-overlay.active {
@@ -360,240 +728,379 @@
     }
 
     .result-card {
-      background-color: var(--card-bg);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(24px);
       border: 1px solid var(--card-border);
-      border-radius: 20px;
+      border-radius: 28px;
       padding: 2.5rem;
       width: 100%;
-      max-width: 480px;
-      text-align: center;
-      box-shadow: var(--shadow);
-      transform: scale(0.9);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 620px;
+      box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+      transform: scale(0.94) translateY(20px);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
     }
 
     .result-modal-overlay.active .result-card {
-      transform: scale(1);
+      transform: scale(1) translateY(0);
     }
 
-    .result-card h2 {
-      font-size: 1.75rem;
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .result-header h2 {
+      font-size: 1.5rem;
       font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-
-    .result-card p.subtitle {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 1.5rem;
+      color: var(--text-main);
     }
 
     .new-best-banner {
       display: none;
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(56, 189, 248, 0.2));
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(56, 189, 248, 0.15));
       border: 1px solid var(--correct);
       color: var(--correct);
-      padding: 0.5rem 1rem;
+      padding: 0.35rem 0.85rem;
       border-radius: 9999px;
-      font-size: 0.875rem;
-      font-weight: 700;
-      margin-bottom: 1.5rem;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.7; }
-    }
-
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .result-item {
-      background-color: rgba(15, 23, 42, 0.5);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 1rem;
-    }
-
-    .result-item .num {
-      font-size: 2.25rem;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--accent);
-    }
-
-    .result-item .lbl {
       font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
+      font-weight: 700;
       letter-spacing: 0.05em;
-      font-weight: 600;
-      margin-top: 0.25rem;
     }
 
-    .result-details {
+    .result-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      background: rgba(2, 6, 23, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 1.25rem;
+      border-radius: 18px;
+    }
+
+    .result-stat-item {
       display: flex;
-      justify-content: space-around;
-      padding: 0.75rem;
-      background-color: rgba(15, 23, 42, 0.3);
-      border-radius: 10px;
-      margin-bottom: 1.75rem;
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      flex-direction: column;
+      gap: 0.2rem;
     }
 
-    .result-details span strong {
-      color: var(--text-main);
+    .result-stat-item .num {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .result-stat-item .lbl {
+      font-size: 0.675rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* Chart Area */
+    .chart-wrapper {
+      width: 100%;
+      height: 160px;
+      position: relative;
     }
 
     .btn-primary {
-      background-color: var(--accent);
-      color: #0f172a;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #020617;
       border: none;
       width: 100%;
-      padding: 0.85rem;
-      border-radius: 10px;
-      font-size: 1rem;
+      padding: 0.9rem;
+      border-radius: 14px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 25px var(--accent-glow);
     }
 
     .btn-primary:hover {
-      background-color: #7dd3fc;
+      opacity: 0.92;
       transform: translateY(-1px);
     }
 
-    /* Responsive */
-    @media (max-width: 640px) {
-      body {
-        padding: 1rem;
+    /* Screen shake for errors */
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-2px); }
+      80% { transform: translateX(2px); }
+    }
+
+    .typing-wrapper.error-shake {
+      animation: screenShake 0.3s ease-out;
+    }
+
+    /* Responsiveness */
+    @media (max-width: 1200px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        max-width: 980px;
       }
-      .controls-bar {
-        flex-direction: column;
-        align-items: stretch;
+      .side-panel {
+        display: none;
       }
-      .control-group {
-        justify-content: space-between;
+      .center-column {
+        width: 100%;
       }
-      .text-display {
-        font-size: 1.15rem;
-      }
-      .stat-card .value {
-        font-size: 1.5rem;
-      }
+    }
+
+    @media (max-width: 768px) {
+      .hud-container { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .controls-bar { flex-direction: column; gap: 0.5rem; border-radius: 16px; padding: 0.75rem; }
+      .control-divider { display: none; }
+      .keyboard-container { display: none; }
+      .result-hero-stats { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <div class="app-container">
-    <!-- Header -->
-    <header>
-      <div class="brand">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-        </svg>
-        <span>SpeedTyper</span>
-      </div>
-      <div class="best-score-badge" title="Saved in localStorage">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-        </svg>
-        <span>Best WPM: <strong id="best-wpm-display">0</strong></span>
-      </div>
-    </header>
+  <!-- Ambient Glow Orbs -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
 
-    <!-- Controls Bar -->
-    <div class="controls-bar">
-      <div class="control-group">
-        <span class="control-label">Time:</span>
-        <button class="pill-btn active" data-time="30">30s</button>
-        <button class="pill-btn" data-time="60">60s</button>
+  <!-- Main 3-Column Layout -->
+  <div class="main-layout">
+    <!-- LEFT SIDE PANEL - Shortcuts & Tips -->
+    <aside class="side-panel" aria-label="Keyboard Shortcuts">
+      <div class="panel-header">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01"></path></svg>
+        <h3>Shortcuts</h3>
       </div>
-      <div class="control-group">
-        <span class="control-label">Text Mode:</span>
-        <button class="pill-btn active" data-mode="quotes">Sentences</button>
-        <button class="pill-btn" data-mode="code">Code Quotes</button>
-        <button class="pill-btn" data-mode="mix">Mixed</button>
+      <div class="shortcut-list">
+        <div class="shortcut-item">
+          <div class="keys"><kbd>Esc</kbd></div>
+          <span class="desc">Restart Test Instantly</span>
+        </div>
+        <div class="shortcut-item">
+          <div class="keys"><kbd>Tab</kbd></div>
+          <span class="desc">Focus Input / Navigate</span>
+        </div>
+        <div class="shortcut-item">
+          <div class="keys"><kbd>Space</kbd></div>
+          <span class="desc">Type Space Character</span>
+        </div>
+        <div class="shortcut-item">
+          <div class="keys"><kbd>Backspace</kbd></div>
+          <span class="desc">Delete Previous Char</span>
+        </div>
+        <div class="shortcut-item">
+          <div class="keys"><kbd>Any Key</kbd></div>
+          <span class="desc">Auto-Focus & Start</span>
+        </div>
       </div>
-    </div>
+      <div class="tip-box">
+        <div class="tip-title">Pro Tip</div>
+        <div class="tip-text">Keep your eyes on the text, not the keyboard. The on-screen visualizer is for reference only — muscle memory builds speed!</div>
+      </div>
+    </aside>
 
-    <!-- Real-time Stats Header -->
-    <div class="stats-bar">
-      <div class="stat-card timer-card">
-        <span class="label">Time Remaining</span>
-        <span class="value" id="timer-display">30s</span>
-      </div>
-      <div class="stat-card">
-        <span class="label">WPM</span>
-        <span class="value" id="live-wpm">0</span>
-      </div>
-      <div class="stat-card">
-        <span class="label">Accuracy</span>
-        <span class="value" id="live-acc">100%</span>
-      </div>
-    </div>
+    <!-- CENTER COLUMN - Main App -->
+    <main class="center-column">
+      <!-- Header -->
+      <header>
+        <div class="brand">
+          <div class="brand-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <span>SpeedTyper</span>
+        </div>
 
-    <!-- Typing Box -->
-    <div class="typing-wrapper" id="typing-wrapper">
-      <input type="text" class="hidden-input" id="hidden-input" autocomplete="off" capitalize="off" spellcheck="false" autofocus />
-      <div class="text-display" id="text-display"></div>
-      <div class="focus-notice" id="focus-notice">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
-        Click here or press any key to focus & start typing
+        <div class="header-actions">
+          <div class="icon-badge-btn" title="Personal Record">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <span>Best: <strong id="best-wpm-display">0 WPM</strong></span>
+          </div>
+          <button class="icon-badge-btn" id="sound-toggle-btn" title="Toggle Typing Sound Effects">
+            <svg id="sound-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span id="sound-status">Audio On</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Controls Selector -->
+      <div class="controls-wrapper">
+        <div class="controls-bar">
+          <div class="control-group">
+            <button class="pill-btn active" data-time="30">30s</button>
+            <button class="pill-btn" data-time="60">60s</button>
+          </div>
+          <div class="control-divider"></div>
+          <div class="control-group">
+            <button class="pill-btn active" data-mode="quotes">Quotes</button>
+            <button class="pill-btn" data-mode="code">Code</button>
+            <button class="pill-btn" data-mode="mix">Mix</button>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- Action Buttons -->
-    <div class="actions-bar">
-      <button class="btn-restart" id="btn-restart">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-        </svg>
-        Restart
-      </button>
-    </div>
+      <!-- Live HUD & Progress -->
+      <div class="hud-container">
+        <div class="live-stat-box timer-box">
+          <span class="lbl">Time Remaining</span>
+          <span class="val" id="timer-display">30s</span>
+        </div>
+        <div style="display: flex; gap: 3rem;">
+          <div class="live-stat-box">
+            <span class="lbl">WPM</span>
+            <span class="val" id="live-wpm">0</span>
+          </div>
+          <div class="live-stat-box">
+            <span class="lbl">Accuracy</span>
+            <span class="val" id="live-acc">100%</span>
+          </div>
+        </div>
+      </div>
 
-    <div class="shortcut-hint">
-      Press <kbd>Esc</kbd> or <kbd>Tab</kbd> + <kbd>Enter</kbd> to quickly restart
-    </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progress-bar"></div>
+      </div>
+
+      <!-- Typing Box -->
+      <div class="typing-wrapper" id="typing-wrapper">
+        <input type="text" class="hidden-input" id="hidden-input" autocomplete="off" capitalize="off" spellcheck="false" autofocus />
+        <div id="custom-caret"></div>
+        <div class="text-display" id="text-display"></div>
+        <div class="focus-notice" id="focus-notice">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          Click here or press any key to focus & start typing
+        </div>
+      </div>
+
+      <!-- Enhanced Keyboard Visualizer -->
+      <div class="keyboard-container" id="keyboard-visualizer">
+        <div class="kb-row">
+          <div class="key key-tab" data-key="tab">Tab</div>
+          <div class="key" data-key="q">Q</div><div class="key" data-key="w">W</div><div class="key" data-key="e">E</div><div class="key" data-key="r">R</div><div class="key" data-key="t">T</div><div class="key" data-key="y">Y</div><div class="key" data-key="u">U</div><div class="key" data-key="i">I</div><div class="key" data-key="o">O</div><div class="key" data-key="p">P</div>
+          <div class="key key-backspace" data-key="backspace">⌫</div>
+        </div>
+        <div class="kb-row">
+          <div class="key key-caps" data-key="capslock">Caps</div>
+          <div class="key" data-key="a">A</div><div class="key" data-key="s">S</div><div class="key" data-key="d">D</div><div class="key" data-key="f">F</div><div class="key" data-key="g">G</div><div class="key" data-key="h">H</div><div class="key" data-key="j">J</div><div class="key" data-key="k">K</div><div class="key" data-key="l">L</div>
+          <div class="key key-enter" data-key="enter">Enter</div>
+        </div>
+        <div class="kb-row">
+          <div class="key key-shift" data-key="shift">Shift</div>
+          <div class="key" data-key="z">Z</div><div class="key" data-key="x">X</div><div class="key" data-key="c">C</div><div class="key" data-key="v">V</div><div class="key" data-key="b">B</div><div class="key" data-key="n">N</div><div class="key" data-key="m">M</div>
+          <div class="key key-shift" data-key="shift">Shift</div>
+        </div>
+        <div class="kb-row">
+          <div class="key key-space" data-key=" ">SPACE</div>
+        </div>
+      </div>
+
+      <!-- Actions Footer -->
+      <div class="actions-bar">
+        <div class="shortcut-hint">
+          Press <kbd>Esc</kbd> to restart instantly
+        </div>
+        <button class="btn-restart-circle" id="btn-restart" title="Restart Test">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDE PANEL - Session History & Stats -->
+    <aside class="side-panel" aria-label="Session History">
+      <div class="panel-header">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <h3>Session Stats</h3>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-row">
+          <span class="stat-label">Tests Completed</span>
+          <span class="stat-value neutral" id="stat-tests">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Total Keystrokes</span>
+          <span class="stat-value neutral" id="stat-keystrokes">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Avg WPM</span>
+          <span class="stat-value" id="stat-avg-wpm">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Best Accuracy</span>
+          <span class="stat-value" id="stat-best-acc">0%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Total Time</span>
+          <span class="stat-value neutral" id="stat-total-time">0m</span>
+        </div>
+      </div>
+
+      <div class="panel-header" style="margin-top: 1.5rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+        <h3>Recent History</h3>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="empty-history">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          No tests yet. Start typing to see your history!
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <!-- End Results Modal Overlay -->
+  
+  <!-- Detailed Results Analytics Modal -->
   <div class="result-modal-overlay" id="result-modal">
     <div class="result-card">
-      <div class="new-best-banner" id="new-best-banner">🎉 NEW HIGH SCORE!</div>
-      <h2>Test Completed!</h2>
-      <p class="subtitle">Here is how you performed:</p>
+      <div class="result-header">
+        <h2>Session Analytics</h2>
+        <div class="new-best-banner" id="new-best-banner">🏆 NEW PERSONAL BEST!</div>
+      </div>
 
-      <div class="result-grid">
-        <div class="result-item">
+      <div class="result-hero-stats">
+        <div class="result-stat-item">
           <div class="num" id="res-wpm">0</div>
-          <div class="lbl">Words / Min</div>
+          <div class="lbl">WPM</div>
         </div>
-        <div class="result-item">
+        <div class="result-stat-item">
           <div class="num" id="res-acc">0%</div>
           <div class="lbl">Accuracy</div>
         </div>
+        <div class="result-stat-item">
+          <div class="num" id="res-correct">0</div>
+          <div class="lbl">Correct Chars</div>
+        </div>
+        <div class="result-stat-item">
+          <div class="num" id="res-errors">0</div>
+          <div class="lbl">Errors</div>
+        </div>
       </div>
 
-      <div class="result-details">
-        <span>Correct Characters: <strong id="res-correct">0</strong></span>
-        <span>Errors: <strong id="res-errors">0</strong></span>
-        <span>Time: <strong id="res-time">30s</strong></span>
+      <!-- Live Speed Chart -->
+      <div class="chart-wrapper">
+        <canvas id="wpmChart"></canvas>
       </div>
 
-      <button class="btn-primary" id="btn-modal-restart">Try Again</button>
+      <button class="btn-primary" id="btn-modal-restart">Next Test</button>
     </div>
   </div>
 
@@ -624,28 +1131,113 @@
       "Truth can only be found in one place: the code.",
       "Code is like humor. When you have to explain it, it is bad.",
       "Fix the cause, not the symptom.",
-      "Clean code always looks like it was written by someone who cares.",
-      "function optimize(mind) { return continuousLearning.apply(practice); }"
+      "Clean code always looks like it was written by someone who cares."
     ];
+
+    // --- Sound Synthesis (Web Audio API) ---
+    let audioCtx = null;
+    let isSoundEnabled = true;
+
+    function playKeySound(isError = false) {
+      if (!isSoundEnabled) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (isError) {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600 + Math.random() * 200, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      }
+    }
+
+    // --- Persistent Stats ---
+    function loadPersistentStats() {
+      return JSON.parse(localStorage.getItem('speedtyper_stats')) || {
+        testsCompleted: 0,
+        totalKeystrokes: 0,
+        totalWpm: 0,
+        bestAccuracy: 0,
+        totalTimeSeconds: 0,
+        history: []
+      };
+    }
+
+    function savePersistentStats(stats) {
+      localStorage.setItem('speedtyper_stats', JSON.stringify(stats));
+    }
+
+    function renderSideStats(stats) {
+      document.getElementById('stat-tests').textContent = stats.testsCompleted;
+      document.getElementById('stat-keystrokes').textContent = stats.totalKeystrokes.toLocaleString();
+      document.getElementById('stat-avg-wpm').textContent = stats.testsCompleted > 0 ? Math.round(stats.totalWpm / stats.testsCompleted) : 0;
+      document.getElementById('stat-best-acc').textContent = stats.bestAccuracy + '%';
+      const mins = Math.floor(stats.totalTimeSeconds / 60);
+      const secs = stats.totalTimeSeconds % 60;
+      document.getElementById('stat-total-time').textContent = `${mins}m ${secs}s`;
+
+      // Render history
+      const historyList = document.getElementById('history-list');
+      if (stats.history.length === 0) {
+        historyList.innerHTML = `
+          <div class="empty-history">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            No tests yet. Start typing to see your history!
+          </div>
+        `;
+        return;
+      }
+
+      historyList.innerHTML = stats.history.slice(0, 5).map(h => `
+        <div class="history-item">
+          <div class="hist-header">
+            <span class="hist-mode">${h.mode}</span>
+            <span class="hist-time">${h.time}</span>
+          </div>
+          <div class="hist-stats">
+            <span><strong>${h.wpm}</strong> WPM</span>
+            <span><strong>${h.acc}%</strong> Acc</span>
+            <span><strong>${h.duration}s</strong></span>
+          </div>
+        </div>
+      `).join('');
+    }
 
     // --- DOM Elements ---
     const textDisplay = document.getElementById('text-display');
+    const customCaret = document.getElementById('custom-caret');
     const hiddenInput = document.getElementById('hidden-input');
     const typingWrapper = document.getElementById('typing-wrapper');
     const timerDisplay = document.getElementById('timer-display');
     const liveWpmDisplay = document.getElementById('live-wpm');
     const liveAccDisplay = document.getElementById('live-acc');
     const bestWpmDisplay = document.getElementById('best-wpm-display');
+    const progressBar = document.getElementById('progress-bar');
     const btnRestart = document.getElementById('btn-restart');
     const resultModal = document.getElementById('result-modal');
     const btnModalRestart = document.getElementById('btn-modal-restart');
     const newBestBanner = document.getElementById('new-best-banner');
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const soundStatus = document.getElementById('sound-status');
 
     const resWpm = document.getElementById('res-wpm');
     const resAcc = document.getElementById('res-acc');
     const resCorrect = document.getElementById('res-correct');
     const resErrors = document.getElementById('res-errors');
-    const resTime = document.getElementById('res-time');
 
     const timePills = document.querySelectorAll('[data-time]');
     const modePills = document.querySelectorAll('[data-mode]');
@@ -653,7 +1245,7 @@
     // --- State Variables ---
     let timeLimit = 30;
     let timeLeft = 30;
-    let textMode = 'quotes'; // 'quotes', 'code', 'mix'
+    let textMode = 'quotes';
     let timerInterval = null;
     let isTestRunning = false;
     let isFinished = false;
@@ -662,65 +1254,64 @@
     let charIndex = 0;
     let mistakes = 0;
     let totalTypedKeystrokes = 0;
-    let correctCharsCount = 0;
+
+    let wpmHistory = [];
+    let wpmChart = null;
 
     let bestWPM = parseInt(localStorage.getItem('speedtyper_best_wpm')) || 0;
+    let persistentStats = loadPersistentStats();
 
     // --- Initialization ---
     function init() {
-      bestWpmDisplay.textContent = bestWPM;
+      bestWpmDisplay.textContent = `${bestWPM} WPM`;
+      renderSideStats(persistentStats);
       setupEventListeners();
       resetTest();
     }
 
     // --- Event Listeners ---
     function setupEventListeners() {
-      // Focus hidden input on clicking typing wrapper
       typingWrapper.addEventListener('click', () => {
         if (!isFinished) hiddenInput.focus();
       });
 
-      hiddenInput.addEventListener('focus', () => {
-        typingWrapper.classList.add('focused');
-      });
+      hiddenInput.addEventListener('focus', () => typingWrapper.classList.add('focused'));
+      hiddenInput.addEventListener('blur', () => typingWrapper.classList.remove('focused'));
 
-      hiddenInput.addEventListener('blur', () => {
-        typingWrapper.classList.remove('focused');
-      });
-
-      // Global keydown helper to focus input when pressing any key, or press Esc to restart
+      // Global Keyboard Handling
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (resultModal.classList.contains('active')) {
-            resultModal.classList.remove('active');
-          }
+          resultModal.classList.remove('active');
           resetTest();
           return;
         }
+
+        // Virtual Keyboard Highlight
+        const keyChar = e.key.toLowerCase();
+        const keyEl = document.querySelector(`.key[data-key="${keyChar}"]`);
+        if (keyEl) {
+          keyEl.classList.add('active');
+          setTimeout(() => keyEl.classList.remove('active'), 150);
+        }
+
         if (resultModal.classList.contains('active')) return;
-        if (e.key === 'Tab') return; // Allow normal tab navigation
+        if (e.key === 'Tab') return;
         if (document.activeElement !== hiddenInput && e.key.length === 1) {
           hiddenInput.focus();
         }
       });
 
-      // Handle typing logic
       hiddenInput.addEventListener('input', handleTyping);
 
-      // Handle time pill switches
       timePills.forEach(pill => {
         pill.addEventListener('click', () => {
-          if (isTestRunning) resetTest();
           timePills.forEach(p => p.classList.remove('active'));
           pill.classList.add('active');
           timeLimit = parseInt(pill.getAttribute('data-time'));
-          timeLeft = timeLimit;
-          timerDisplay.textContent = `${timeLeft}s`;
           resetTest();
         });
       });
 
-      // Handle text mode switches
       modePills.forEach(pill => {
         pill.addEventListener('click', () => {
           modePills.forEach(p => p.classList.remove('active'));
@@ -730,7 +1321,11 @@
         });
       });
 
-      // Restart buttons
+      soundToggleBtn.addEventListener('click', () => {
+        isSoundEnabled = !isSoundEnabled;
+        soundStatus.textContent = isSoundEnabled ? 'Audio On' : 'Muted';
+      });
+
       btnRestart.addEventListener('click', resetTest);
       btnModalRestart.addEventListener('click', () => {
         resultModal.classList.remove('active');
@@ -738,20 +1333,11 @@
       });
     }
 
-    // --- Helper: Get Random Sentence ---
     function getRandomText() {
-      let pool = [];
-      if (textMode === 'quotes') {
-        pool = SENTENCES;
-      } else if (textMode === 'code') {
-        pool = CODE_QUOTES;
-      } else {
-        pool = [...SENTENCES, ...CODE_QUOTES];
-      }
+      let pool = textMode === 'quotes' ? SENTENCES : textMode === 'code' ? CODE_QUOTES : [...SENTENCES, ...CODE_QUOTES];
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    // --- Load Text to Display ---
     function loadNewPassage(append = false) {
       const phrase = getRandomText();
       if (!append) {
@@ -761,43 +1347,46 @@
         currentText += ' ' + phrase;
       }
 
-      // Render spans for characters
       const chars = phrase.split('');
       if (append) {
-        // add space span first
         const spaceSpan = document.createElement('span');
-        spaceSpan.classList.add('char', 'pending');
+        spaceSpan.classList.add('char');
         spaceSpan.innerText = ' ';
         textDisplay.appendChild(spaceSpan);
       }
 
       chars.forEach(ch => {
         const span = document.createElement('span');
-        span.classList.add('char', 'pending');
+        span.classList.add('char');
         span.innerText = ch;
         textDisplay.appendChild(span);
       });
 
-      updateCaret();
+      setTimeout(updateCaret, 0);
     }
 
-    // --- Update Caret Position ---
     function updateCaret() {
       const charSpans = textDisplay.querySelectorAll('.char');
-      charSpans.forEach(span => span.classList.remove('caret'));
-      if (charIndex < charSpans.length) {
-        charSpans[charIndex].classList.add('caret');
-      } else if (charSpans.length > 0) {
-        // If at end of current passage, append a new quote to keep user typing seamlessly!
+
+      if (charIndex >= charSpans.length && charSpans.length > 0) {
         loadNewPassage(true);
-        const updatedSpans = textDisplay.querySelectorAll('.char');
-        if (updatedSpans[charIndex]) {
-          updatedSpans[charIndex].classList.add('caret');
-        }
+        return;
+      }
+
+      if (charSpans[charIndex]) {
+        const span = charSpans[charIndex];
+        const spanRect = span.getBoundingClientRect();
+        const wrapperRect = typingWrapper.getBoundingClientRect();
+
+        const left = spanRect.left - wrapperRect.left;
+        const top = spanRect.top - wrapperRect.top;
+
+        customCaret.style.left = `${left}px`;
+        customCaret.style.top = `${top + (spanRect.height * 0.15)}px`;
+        customCaret.style.height = `${spanRect.height * 0.7}px`;
       }
     }
 
-    // --- Reset Test ---
     function resetTest() {
       clearInterval(timerInterval);
       timerInterval = null;
@@ -808,18 +1397,18 @@
       charIndex = 0;
       mistakes = 0;
       totalTypedKeystrokes = 0;
-      correctCharsCount = 0;
+      wpmHistory = [];
 
       hiddenInput.value = '';
       timerDisplay.textContent = `${timeLeft}s`;
       liveWpmDisplay.textContent = '0';
       liveAccDisplay.textContent = '100%';
+      progressBar.style.width = '100%';
 
       loadNewPassage(false);
       hiddenInput.focus();
     }
 
-    // --- Timer Tick ---
     function startTimer() {
       isTestRunning = true;
       const startTime = Date.now();
@@ -830,37 +1419,34 @@
         timeLeft = Math.max(0, initialTimeLimit - elapsedSeconds);
         timerDisplay.textContent = `${timeLeft}s`;
 
-        calculateRealtimeStats(elapsedSeconds);
+        // Progress bar smooth drain
+        const progressPct = (timeLeft / initialTimeLimit) * 100;
+        progressBar.style.width = `${progressPct}%`;
+
+        const stats = calculateRealtimeStats(elapsedSeconds);
+        wpmHistory.push(stats.wpm);
 
         if (timeLeft <= 0) {
           finishTest();
         }
-      }, 200);
+      }, 1000);
     }
 
-    // --- Realtime WPM & Accuracy ---
     function calculateRealtimeStats(elapsedSec) {
-      if (elapsedSec <= 0) return { wpm: 0, acc: 100 };
-
-      // Standard WPM = (Correct Characters / 5) / (Elapsed Minutes)
+      const correctChars = textDisplay.querySelectorAll('.char.correct').length;
       const minutes = elapsedSec / 60;
-      const wpm = minutes > 0 ? Math.round((correctCharsCount / 5) / minutes) : 0;
-
-      const acc = totalTypedKeystrokes > 0
-        ? Math.max(0, Math.round((correctCharsCount / totalTypedKeystrokes) * 100))
-        : 100;
+      const wpm = minutes > 0 ? Math.round((correctChars / 5) / minutes) : 0;
+      const acc = totalTypedKeystrokes > 0 ? Math.max(0, Math.round((correctChars / totalTypedKeystrokes) * 100)) : 100;
 
       liveWpmDisplay.textContent = wpm;
       liveAccDisplay.textContent = `${acc}%`;
 
-      return { wpm, acc };
+      return { wpm, acc, correctChars };
     }
 
-    // --- Handle Typing Input ---
     function handleTyping(e) {
       if (isFinished) return;
 
-      // Start timer on first keystroke
       if (!isTestRunning && hiddenInput.value.length > 0) {
         startTimer();
       }
@@ -868,87 +1454,124 @@
       const spans = textDisplay.querySelectorAll('.char');
       const inputValue = hiddenInput.value;
 
-      // Handle backspace or deletions
       if (inputValue.length < charIndex) {
         while (charIndex > inputValue.length) {
           charIndex--;
-          const span = spans[charIndex];
-          if (span) {
-            span.classList.remove('correct', 'wrong');
-            span.classList.add('pending');
+          if (spans[charIndex]) {
+            spans[charIndex].classList.remove('correct', 'wrong');
           }
         }
       } else {
-        // Handle typed characters (supports single or multi-character inputs)
         while (charIndex < inputValue.length && charIndex < spans.length) {
           const typedChar = inputValue[charIndex];
           const targetChar = spans[charIndex].innerText;
           totalTypedKeystrokes++;
 
           if (typedChar === targetChar) {
-            spans[charIndex].classList.remove('pending', 'wrong');
+            spans[charIndex].classList.remove('wrong');
             spans[charIndex].classList.add('correct');
+            playKeySound(false);
           } else {
-            spans[charIndex].classList.remove('pending', 'correct');
+            spans[charIndex].classList.remove('correct');
             spans[charIndex].classList.add('wrong');
             mistakes++;
+            playKeySound(true);
+            // Screen shake on error
+            document.getElementById('typing-wrapper').classList.add('error-shake');
+            setTimeout(() => {
+              document.getElementById('typing-wrapper').classList.remove('error-shake');
+            }, 300);
           }
           charIndex++;
         }
       }
 
-      // Calculate correct characters count
-      correctCharsCount = textDisplay.querySelectorAll('.char.correct').length;
-
-      // Update Caret & Realtime Stats
       updateCaret();
-
-      const timeElapsed = timeLimit - timeLeft;
-      calculateRealtimeStats(timeElapsed || 1);
     }
 
-    // --- Finish Test & Show Results ---
+    function renderChart() {
+      const ctx = document.getElementById('wpmChart').getContext('2d');
+      if (wpmChart) wpmChart.destroy();
+
+      const labels = wpmHistory.map((_, i) => `${i + 1}s`);
+
+      wpmChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'WPM',
+            data: wpmHistory,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2,
+            pointRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { display: false },
+            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } }
+          }
+        }
+      });
+    }
+
     function finishTest() {
       clearInterval(timerInterval);
       isTestRunning = false;
       isFinished = true;
-
       hiddenInput.blur();
 
-      const timeElapsed = timeLimit - timeLeft || timeLimit;
-      const stats = calculateRealtimeStats(timeElapsed);
+      const stats = calculateRealtimeStats(timeLimit);
       const finalWpm = stats.wpm;
-      const finalAcc = stats.acc;
 
-      // Check New High Score
       let isNewHigh = false;
       if (finalWpm > bestWPM) {
         bestWPM = finalWpm;
         localStorage.setItem('speedtyper_best_wpm', bestWPM);
-        bestWpmDisplay.textContent = bestWPM;
+        bestWpmDisplay.textContent = `${bestWPM} WPM`;
         isNewHigh = true;
       }
 
-      // Populate Modal
       resWpm.textContent = finalWpm;
-      resAcc.textContent = `${finalAcc}%`;
-      resCorrect.textContent = correctCharsCount;
+      resAcc.textContent = `${stats.acc}%`;
+      resCorrect.textContent = stats.correctChars;
       resErrors.textContent = mistakes;
-      resTime.textContent = `${timeLimit}s`;
 
-      if (isNewHigh) {
-        newBestBanner.style.display = 'inline-block';
-      } else {
-        newBestBanner.style.display = 'none';
-      }
+      newBestBanner.style.display = isNewHigh ? 'inline-block' : 'none';
 
-      // Show Modal with slight delay for smooth transition
-      setTimeout(() => {
-        resultModal.classList.add('active');
-      }, 150);
+      // Update persistent stats
+      persistentStats.testsCompleted++;
+      persistentStats.totalKeystrokes += totalTypedKeystrokes;
+      persistentStats.totalWpm += finalWpm;
+      persistentStats.bestAccuracy = Math.max(persistentStats.bestAccuracy, stats.acc);
+      persistentStats.totalTimeSeconds += timeLimit;
+
+      const modeLabel = textMode === 'quotes' ? 'QUOTES' : textMode === 'code' ? 'CODE' : 'MIX';
+      persistentStats.history.unshift({
+        mode: modeLabel,
+        wpm: finalWpm,
+        acc: stats.acc,
+        duration: timeLimit,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      persistentStats.history = persistentStats.history.slice(0, 20);
+
+      savePersistentStats(persistentStats);
+      renderSideStats(persistentStats);
+
+      renderChart();
+
+      setTimeout(() => resultModal.classList.add('active'), 150);
     }
 
-    // Initialize on page load
+    window.addEventListener('resize', updateCaret);
     window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
